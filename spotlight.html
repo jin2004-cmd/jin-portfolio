@@ -129,13 +129,13 @@
 </header>
 
 <div class="player">
-  <video controls preload="none" poster="shots/spotlight.jpg" playsinline>
-    <source src="media/spotlight-effect_1080p30.mp4" type="video/mp4">
-    你的浏览器不支持内联视频，可直接打开 <code>media/spotlight-effect_1080p30.mp4</code>。
+  <video controls preload="none" poster="shots/spotlight.webp" playsinline>
+    <source src="media/ink.mp4" type="video/mp4">
+    你的浏览器不支持内联视频，可直接打开 <code>media/ink.mp4</code>。
   </video>
   <div class="playhint" id="ph"><i></i></div>
 </div>
-<p class="dim" style="font-size:13px;margin-top:-6px">52.2s / 1080p30 / H.264 + AAC 立体声。全片无口播，建议全屏、开声音观看 —— 卡点是这片子的骨架。视频为本地文件，不需要联网。</p>
+<p class="dim" style="font-size:13px;margin-top:-6px">52.2s / 720p30 / H.264 + AAC 立体声。全片无口播，建议全屏、开声音观看 —— 卡点是这片子的骨架。视频为本地文件，不需要联网。</p>
 
 <div class="facts">
   <div><span class="v">52.20s</span><span class="k">时长</span></div>
@@ -176,23 +176,23 @@
 
 <div class="kfs">
   <div class="kf">
-    <img src="shots/sp-01-look.jpg" alt="开场：所有人都在看">
+    <img src="shots/sp-01-look.webp" alt="开场：所有人都在看">
     <div class="c"><b>01 · 看</b>开场不铺垫，直接把「被注视」的压迫感砸到屏幕上 —— 上方小字「所有人」，中间一个墨笔大字「看」。</div>
   </div>
   <div class="kf">
-    <img src="shots/sp-02-title.jpg" alt="片名与朱砂印章">
+    <img src="shots/sp-02-title.webp" alt="片名与朱砂印章">
     <div class="c"><b>02 · 片名</b>「聚光灯效应 / THE SPOTLIGHT EFFECT」压在黑条上，右下朱砂印章落款 —— 印章是通用组件，后面落版会再出现一次。</div>
   </div>
   <div class="kf">
-    <img src="shots/sp-03-drop.jpg" alt="drop：全屏反白与墨点炸开">
+    <img src="shots/sp-03-drop.webp" alt="drop：全屏反白与墨点炸开">
     <div class="c"><b>03 · drop · 17.44 s</b>全屏反白、墨点炸开，大字「没人在看」，红色副题「他们在看自己」，底部一行：「你给自己打了追光，别人连灯都没开」。</div>
   </div>
   <div class="kf">
-    <img src="shots/sp-04-action.jpg" alt="三个动作：朝灯走过去">
+    <img src="shots/sp-04-action.webp" alt="三个动作：朝灯走过去">
     <div class="c"><b>04 · 动作</b>「三个动作 · 今晚就能用」—— 03 朝灯走过去：从被看的人，变成看别人的人；走过去，说一句真话。</div>
   </div>
   <div class="kf wide">
-    <img src="shots/sp-05-lamp.jpg" alt="结尾：把灯打开之后">
+    <img src="shots/sp-05-lamp.webp" alt="结尾：把灯打开之后">
     <div class="c"><b>05 · 开灯</b>把灯打开之后，你会发现，每个人都有自己的一盏 —— 结尾把「聚光灯」从「照在我身上的审判灯」翻转为「我可以选择打开的那盏灯」。</div>
   </div>
 </div>
@@ -234,7 +234,7 @@
 <p class="dim">这也是我认为 AI 内容生产的正确姿势：不是「让 AI 做一条片子」，而是「我说清楚要什么，AI 帮我把它造出来，我验收」。验收标准在我这边。</p>
 
 <div class="btns">
-  <a class="btn" href="media/spotlight-effect_1080p30.mp4" target="_blank" rel="noopener">全屏看成片</a>
+  <a class="btn" href="media/ink.mp4" target="_blank" rel="noopener">全屏看成片</a>
   <a class="btn ghost" href="Spotlight-OnePager.pdf" target="_blank" rel="noopener">一页式案例 PDF</a>
 </div>
 
@@ -242,7 +242,7 @@
   <b>项目事实</b>：52.20 s · 1566 帧 · 1920×1080 · 30 fps · H.264 High / yuvj420p · AAC-LC 48 kHz 立体声 · 母带 −14 LUFS / 真峰值 −1.5 dBTP。<br>
   <b>技术栈</b>：Canvas 2D · Node.js（<code>render.mjs</code> 逐帧出图）· Python（频谱通量测速、numpy 拟音合成）· FFmpeg（编码 / 封装）。<br>
   <b>素材来源</b>：画面 100% 代码生成，<b>0 个素材文件</b>；音频为原曲连续播放 + numpy 合成拟音，无变速、无硬切。<br>
-  <b>分发版本</b>：本页内嵌为网络分发压缩版（<b>H.264 CRF 25，12.3 MB</b>；原片 31.5 MB 保留在项目源目录）。实测与原片 SSIM 0.9831，分辨率、帧率、时长一致，未裁切、未改帧率。<br>
+  <b>分发版本</b>：邮件投递压缩版（<b>720p30 H.264 两遍编码 330k，2.6 MB</b>；1080p30 CRF25 版 12.3 MB 与原片保留在母版目录）。实测 720p 域 SSIM 0.990，时长、帧率一致。<br>
   <b>制作日期</b>：2026 年 10 月。
 </div>
 

@@ -126,13 +126,13 @@
 </header>
 
 <div class="player">
-  <video controls preload="none" poster="shots/compare.jpg" playsinline>
-    <source src="media/compare-social_1080p30.mp4" type="video/mp4">
-    你的浏览器不支持内联视频，可直接打开 <code>media/compare-social_1080p30.mp4</code>。
+  <video controls preload="none" poster="shots/compare.webp" playsinline>
+    <source src="media/cmp.mp4" type="video/mp4">
+    你的浏览器不支持内联视频，可直接打开 <code>media/cmp.mp4</code>。
   </video>
   <div class="playhint" id="ph"><i></i></div>
 </div>
-<p class="dim" style="font-size:13px;margin-top:-6px">81.1s / 1080p30 / H.264 + AAC 立体声。全片无口播，节奏很快（平均 1.45 秒一切），建议全屏、开声音观看。视频为本地文件，不需要联网。</p>
+<p class="dim" style="font-size:13px;margin-top:-6px">81.1s / 720p30 / H.264 + AAC 立体声。全片无口播，节奏很快（平均 1.45 秒一切），建议全屏、开声音观看。视频为本地文件，不需要联网。</p>
 
 <div class="facts">
   <div><span class="v">81.06s</span><span class="k">时长</span></div>
@@ -173,31 +173,31 @@
 
 <div class="kfs">
   <div class="kf">
-    <img src="shots/cp-01-hook.jpg" alt="钩子：都在赢">
+    <img src="shots/cp-01-hook.webp" alt="钩子：都在赢">
     <div class="c"><b>01 · 钩子（04/56）</b>「你刷到的每个人 —— 都在赢。」红字砸屏，先把那个所有人都熟悉的情绪立住。</div>
   </div>
   <div class="kf">
-    <img src="shots/cp-02-title.jpg" alt="drop：片名比较">
+    <img src="shots/cp-02-title.webp" alt="drop：片名比较">
     <div class="c"><b>02 · 片名（12/56）</b>drop 在 17.44 s，片名「比较 / SOCIAL COMPARISON」与音乐高潮同帧到达。</div>
   </div>
   <div class="kf">
-    <img src="shots/cp-03-updown.jpg" alt="上行比较与下行比较">
+    <img src="shots/cp-03-updown.webp" alt="上行比较与下行比较">
     <div class="c"><b>03 · 上行 / 下行（14/56）</b>A 向上比：和更强的人比；B 向下比：和更弱的人比 —— 「两个方向，同一把尺」。</div>
   </div>
   <div class="kf">
-    <img src="shots/cp-04-formula.jpg" alt="比较公式">
+    <img src="shots/cp-04-formula.webp" alt="比较公式">
     <div class="c"><b>04 · 机制（30/56）</b>把感觉写成算式：别人 × 高光 ÷ 你的日常 = 你不够好。情绪一旦变成公式，就能被检查。</div>
   </div>
   <div class="kf">
-    <img src="shots/cp-05-onepercent.jpg" alt="1% 高光墙">
+    <img src="shots/cp-05-onepercent.webp" alt="1% 高光墙">
     <div class="c"><b>05 · 1%（33/56）</b>12×6 的高光墙只有 1 格亮着 ——「被看见的，只有 1%」。下一帧接满屏暗格的 99% 墙：「剩下 99%，和你一样」。</div>
   </div>
   <div class="kf">
-    <img src="shots/cp-06-unfollow.jpg" alt="动作：关掉它">
+    <img src="shots/cp-06-unfollow.webp" alt="动作：关掉它">
     <div class="c"><b>06 · 动作（38/56）</b>「关掉它」—— 手机卡片上那个「每天都在赢」的账号，把「已关注」点成「已取关」，红圈扩散。</div>
   </div>
   <div class="kf wide">
-    <img src="shots/cp-07-close.jpg" alt="收束与落版">
+    <img src="shots/cp-07-close.webp" alt="收束与落版">
     <div class="c"><b>07 · 收束</b>「你不必赢过谁。你只需要，比昨天好一点。」朱红印章落款 —— 把「比较」的对象从别人换回昨天的自己。</div>
   </div>
 </div>
@@ -250,14 +250,14 @@
 <p class="dim">这也是我认为 AI 内容生产的正确姿势：不是「让 AI 做一条片子」，而是「我说清楚要什么，AI 帮我把它造出来，我验收」。验收标准在我这边。</p>
 
 <div class="btns">
-  <a class="btn" href="media/compare-social_1080p30.mp4" target="_blank" rel="noopener">全屏看成片</a>
+  <a class="btn" href="media/cmp.mp4" target="_blank" rel="noopener">全屏看成片</a>
 </div>
 
 <div class="foot">
   <b>项目事实</b>：81.06 s · 2431 帧 · 1920×1080 · 30 fps · 56 个镜头 · H.264 High / yuvj420p · AAC-LC 48 kHz 立体声 · 母带 −14.5 LUFS。<br>
   <b>技术栈</b>：Canvas 2D · Node.js（<code>render.mjs</code> 逐帧出图）· Python（音频合成与母带）· FFmpeg（编码 / 封装）。<br>
   <b>素材来源</b>：画面 100% 代码生成，0 个素材文件；音乐为原曲整首原样播放（0–81.06 s 不裁剪、不变速），仅叠加拟音与母带处理。<b>音乐版权归原曲作者，本片仅用于作品展示。</b><br>
-  <b>分发版本</b>：本页内嵌为网络分发压缩版（<b>H.264 CRF 25，11.5 MB</b>；原片 52.5 MB 保留在项目源目录）。实测与原片 SSIM 0.9933，分辨率、帧率、时长一致，未裁切、未改帧率。<br>
+  <b>分发版本</b>：邮件投递压缩版（<b>720p30 H.264 两遍编码 290k，3.7 MB</b>；1080p30 CRF25 版 11.5 MB 与原片保留在母版目录）。实测 720p 域 SSIM 0.986，时长、帧率一致。<br>
   <b>制作日期</b>：2026 年 10 月（第二版）。
 </div>
 

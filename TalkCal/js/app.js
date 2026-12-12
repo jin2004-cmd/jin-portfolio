@@ -221,7 +221,7 @@
     CalendarView.init();
     Chat.init();
     switchView("calendar");
-    registerSW();
+
     updateTodayRing();
     initSearch();
     initLongPressAdd();

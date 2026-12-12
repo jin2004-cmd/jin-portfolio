@@ -117,13 +117,13 @@
 </header>
 
 <div class="player">
-  <video controls preload="none" poster="shots/c-loop.jpg" playsinline>
-    <source src="media/C-Loop_Night_Test_1080p30.mp4" type="video/mp4">
-    你的浏览器不支持内联视频，可直接打开 <code>media/C-Loop_Night_Test_1080p30.mp4</code>。
+  <video controls preload="none" poster="shots/c-loop.webp" playsinline>
+    <source src="media/loop.mp4" type="video/mp4">
+    你的浏览器不支持内联视频，可直接打开 <code>media/loop.mp4</code>。
   </video>
   <div class="playhint" id="ph"><i></i></div>
 </div>
-<p class="dim" style="font-size:13px;margin-top:-6px">16.0s / 1080p30 / H.264 + AAC 立体声。点播放即看，视频为本地文件，不需要联网。</p>
+<p class="dim" style="font-size:13px;margin-top:-6px">16.0s / 720p30 / H.264 + AAC 立体声。点播放即看，视频为本地文件，不需要联网。</p>
 
 <div class="facts">
   <div><span class="v">16.000s</span><span class="k">时长</span></div>
@@ -164,19 +164,19 @@
 
 <div class="kfs">
   <div class="kf">
-    <img src="shots/c-loop-01_inverted_hold.jpg" alt="倒挂悬停关键帧">
+    <img src="shots/c-loop-01_inverted_hold.webp" alt="倒挂悬停关键帧">
     <div class="c"><b>01 · 倒挂悬停</b>车底风扇吸住钢构，整车倒置静止 1 秒。全片唯一完全静止的镜头，用静止制造失重感。</div>
   </div>
   <div class="kf">
-    <img src="shots/c-loop-02_gas_roll.jpg" alt="冷气反推与横滚关键帧">
+    <img src="shots/c-loop-02_gas_roll.webp" alt="冷气反推与横滚关键帧">
     <div class="c"><b>02 · 冷气反推 + 180° 横滚</b>脱离吸附后喷口持续喷白气减速，同时靠数次冷气脉冲把车身推着转回正。</div>
   </div>
   <div class="kf">
-    <img src="shots/c-loop-03_fog_touchdown.jpg" alt="白雾缓冲与四轮接地关键帧">
+    <img src="shots/c-loop-03_fog_touchdown.webp" alt="白雾缓冲与四轮接地关键帧">
     <div class="c"><b>03 · 白雾缓冲 + 四轮接地</b>贴地前喷出白雾压住冲击感，避震压缩回弹，落地的重量感靠这一帧交代。</div>
   </div>
   <div class="kf">
-    <img src="shots/c-loop-04_approach.jpg" alt="冲入 C 形坡道关键帧">
+    <img src="shots/c-loop-04_approach.webp" alt="冲入 C 形坡道关键帧">
     <div class="c"><b>04 · 冲入 C 形坡道</b>长焦跟拍 + 直播 HUD 的视角，让「这是现场直播」的设定从第一秒就成立。</div>
   </div>
 </div>
@@ -192,7 +192,7 @@
 <p class="dim">这也是我认为 AI 内容生产的正确姿势：不是「让 AI 做一条片子」，而是「我说清楚要什么，AI 帮我把它造出来，我验收」。验收标准在我这边，这是不能被让渡的部分。</p>
 
 <div class="btns">
-  <a class="btn" href="media/C-Loop_Night_Test_1080p30.mp4" target="_blank" rel="noopener">全屏看成片</a>
+  <a class="btn" href="media/loop.mp4" target="_blank" rel="noopener">全屏看成片</a>
   <a class="btn ghost" href="C-Loop_OnePager_A4.pdf" target="_blank" rel="noopener">一页式案例 PDF</a>
 </div>
 
@@ -200,7 +200,7 @@
   <b>项目事实</b>：16.000 s · 1920×1080 · 30 fps · 480 帧 · H.264 High + AAC-LC 48 kHz 立体声 · 响度 −16.1 LUFS · 真峰值 −1.3 dBTP · 0 削波。<br>
   <b>技术栈</b>：Three.js r170 · 原生 SVG · WebCodecs · headless Chrome · Node.js · Python（DSP）。<br>
   <b>素材来源</b>：100% 程序化生成，无任何外部模型、贴图、视频或音效文件。<br>
-  <b>分发版本</b>：本页内嵌为网上分发压缩版（H.264 CRF 28，4.8 MB；原片 40 MB 保留在项目源目录），画质参数与原片一致，未裁切、未改帧率。<br>
+  <b>分发版本</b>：邮件投递压缩版（<b>720p30 H.264 两遍编码 330k，0.8 MB</b>；1080p30 CRF28 版 4.8 MB 与原片保留在母版目录）。实测 720p 域 SSIM 0.960，时长、帧率一致。<br>
   <b>制作日期</b>：2026 年 10 月。
 </div>
 
