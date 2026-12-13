@@ -1,0 +1,13 @@
+'use strict';
+const {$,fmt,stats,esc,table,csv,exportText}=Lab;
+const keys=[['days','活动天数',1,30],['tables','每场桌数',1,100],['turns','每天场次',1,12],['people','每桌座位',1,30],['buffer','预留座位 %',0,95],['leads','总有效咨询',0,50000],['changes','咨询到已付 %',0,100],['avg','每个名额售价 ¥',1,9999],['food','单人成本 ¥',0,9999],['fee','单人履约费用 ¥',0,9999],['fixed','固定投入 ¥',0,10000000]];
+const ranges={base:{},low:{leads:600,changes:19},hot:{leads:2350,changes:35}};let record;
+$('real').innerHTML=stats([['1,000+','累计咨询'],['200+ 单','活动成交'],['10 万元','活动成交额']]);
+$('fields').innerHTML=keys.map(([k,n,a,b])=>`<label><span class="label">${n}</span><input name="${k}" type="number" min="${a}" max="${b}" step="${['changes','buffer'].includes(k)?'0.1':['avg','food','fee','fixed'].includes(k)?'0.01':'1'}" required></label>`).join('');const form=$('setup');
+function render(){if(!form.reportValidity())return;const n=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,+v]));const p=PlanBench.plan(n);record={n,p};$('dirty').textContent='';$('checklist').disabled=false;
+ const msg=p.contrib<=0?'单笔贡献不为正，先核对价格、材料成本和履约成本。':p.breakEven>p.sell?'即使卖满也达不到平衡点，先改固定投入、定价或场次。':p.extra?'预计订单超过可售座位。先按场次限量，超出的进入候补，确认增场后才开放。':p.orders<p.breakEven?'需求预计覆盖不了固定投入。先分阶段售卖，确认真实订单够不够再追加预算。':'座位可以承接，按当前假设也达到平衡点。实际执行时仍要按场次核对已付与核销。';
+ $('report').innerHTML=stats([[fmt(p.sell),'可售名额'],[fmt(p.orders),'预计承接订单'],[p.breakEven===null?'—':fmt(p.breakEven),'平衡所需订单']])+`<div class="callout">${msg}</div>`+table(['复盘项','按当前输入'],[['总座位（含预留）',fmt(p.slots)],['预计愿意支付',fmt(p.wants)],['预计候补',fmt(p.extra)],['售出比例',p.util===null?'—':fmt(p.util,1)+'%'],['预计成交额','¥'+fmt(p.gross,2)],['减可变及固定投入后','¥'+fmt(p.net,2)]])+`<details><summary>测算口径</summary><p class="note">可售 = 向下取整(天数 × 每天场次 × 桌数 × 座位 × (1 − 预留比例))；预计承接 = min(可售名额, 向下取整(有效咨询 × 预计转化))。平衡订单 = 向上取整(固定投入 ÷ 每个名额的收入与可变支出差)。不包含未填的退款和附加成本。</p></details>`;
+}
+function preset(k){for(const [n,v] of Object.entries({...PlanBench.defaults,...ranges[k]}))form.elements[n].value=v;document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.preset===k));render()}
+form.onsubmit=e=>{e.preventDefault();render()};form.oninput=()=>{$('dirty').textContent='输入已变更，请应用。';$('checklist').disabled=true};document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(b.dataset.preset));
+$('checklist').onclick=()=>{if($('checklist').disabled)return;const {n,p}=record;exportText('活动执行清单-假设测算.csv',csv([['山野盛宴策划演练','非历史账目'],['输入','假设'],...keys.map(([k,l])=>[l,n[k]]),['测算','结果'],['可售',p.sell],['预计承接',p.orders],['候补',p.extra],['平衡所需',p.breakEven??'不可达'],['阶段','负责人','验收'],['开售前','活动执行','按场次锁供应与名额'],['开售后','咨询承接','按天核对咨询与已付订单'],['活动日','现场接待','按场次核销'],['结束后','运营复盘','归因渠道并记录退款与到场']]));};preset('base');

@@ -343,6 +343,7 @@ kbd{
   </div>
 </main>
 
+<script src="../../lab/game-report.js"></script>
 <script>
 (function () {
   'use strict';
@@ -650,6 +651,8 @@ kbd{
   }
 
   /* ================= 生成节拍内容 ================= */
+  var runSeed=1701, mistakes=[], finishTimer=0;
+  function laneRand(){runSeed=(runSeed*16807)%2147483647;return(runSeed-1)/2147483646;}
   function scheduleAhead() {
     var horizon = G.t + 9;
     while (G.nextSlot * BEAT < horizon) {
@@ -660,19 +663,19 @@ kbd{
 
   function makeSlot(k) {
     var arr = k * BEAT + 0.3;
-    var r = Math.random();
+    var r = laneRand();
     if (arr < 3.1) {
       // 开场只给素材，让玩家先听两拍
       addArc(arr, k);
       return;
     }
     if (r < 0.6) {
-      var duck = Math.random() < 0.34;
+      var duck = laneRand() < 0.34;
       var type;
       if (duck) type = 'drop';
       else type = (k % 4 === 0) ? 'audit' : 'rework';
       G.obstacles.push({ arr: arr, type: type, hit: false, auto: false, seed: Math.random() });
-      if (!duck && Math.random() < 0.62) addArc(arr, k);
+      if (!duck && laneRand() < 0.62) addArc(arr, k);
     } else if (r < 0.9) {
       addArc(arr, k);
     } else {
@@ -809,7 +812,7 @@ kbd{
   function takeHit(ob) {
     if (G.god || G.invuln > 0) return;
     ob.hit = true;
-    G.hp--;
+    G.hp--;mistakes.push({t:G.t,station:STATIONS[G.station]?.name||"当前工位",type:ob.type});
     G.combo = 0;
     G.invuln = 1.35;
     G.shake = 22 * U;
@@ -820,7 +823,7 @@ kbd{
     AK.hit();
     if (G.hp <= 0) {
       G.hp = 0;
-      setTimeout(showResult, 480);
+      finishTimer=setTimeout(showResult,480);
     }
   }
 
@@ -849,6 +852,9 @@ kbd{
     if (G.maxCombo >= 5 && G.maxCombo < 12) tags.push('摸到拍子了');
     if (!tags.length) tags.push('还在找拍子');
     elOverTags.innerHTML = tags.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    const labels={drop:'下蹲障碍',audit:'审核障碍',rework:'返工障碍'};
+    let n=document.getElementById('runReview');if(!n){n=document.createElement('div');n.id='runReview';n.style.cssText='margin:9px 0;color:#cebb9b;text-align:left;font-size:13px';elOverComment.after(n)}
+    n.replaceChildren();const p=document.createElement('p');p.textContent='本局撞击：'+(mistakes.map(x=>x.t.toFixed(1)+'s '+(labels[x.type]||x.type)+' · '+x.station).join(' / ')||'无记录');n.append(p);const b=document.createElement('button');b.className='btn ghost';b.textContent='导出本局练习记录';b.onclick=()=>window.exportGameReport('内容流水线-训练.csv',[['时间（s）','工位','障碍'],...mistakes.map(x=>[x.t.toFixed(1),x.station,labels[x.type]||x.type])]);n.append(b);
     bring(ovOver);
   }
 
@@ -862,6 +868,7 @@ kbd{
 
   /* ================= 开局 / 重开 ================= */
   function resetRun() {
+    clearTimeout(finishTimer);mistakes=[];runSeed=1701;
     G.t = 0; G.wx = 0; G.score = 0; G.combo = 0; G.maxCombo = 0; G.hp = 3;
     G.lap = 1; G.station = 0; G.distance = 0; G.progress = 0;
     G.boost = 0; G.beat = 0; G.beatFlash = 0; G.shake = 0;

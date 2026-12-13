@@ -266,6 +266,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
 </main>
 
 <script src="../../assets/vendor/three.min.js"></script>
+<script src="../../lab/game-report.js"></script>
 <script>
 (function () {
   'use strict';
@@ -293,12 +294,14 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   var stage = $('stage');
   var cv = $('cv');
   var renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+  var lightMode=false, frameAvg=1/60, lastTune=0;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.3));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a0b0d);
@@ -1202,6 +1205,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     camera.updateProjectionMatrix();
   }
 
+  var review=[];
   function resolveEvent(ev) {
     ev.resolved = true;
     var bonus = Math.round(80 * (ev.ttl - ev.age) / ev.ttl);
@@ -1209,7 +1213,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     G.maxCombo = Math.max(G.maxCombo, G.combo);
     var gain = Math.round((100 + bonus) * (1 + Math.min(1, G.combo * 0.08)));
     G.score += gain;
-    G.fixed++;
+    G.fixed++;review.push([Math.round(GAME_TIME-G.timeLeft),EVENT_DEFS[ev.kind].name,"已处理",ev.age.toFixed(1),8]);
     G.fans = Math.min(1200, G.fans + 8);
     if (ev.station === 'router') setOffline(false);
     if (ev.station === 'computer') setSpam(false);
@@ -1241,7 +1245,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     if (ev.resolved) return;
     ev.resolved = true;
     G.combo = 0;
-    var loss = ev.kind === 'offline' ? 150 : 110;
+    var loss = ev.kind === 'offline' ? 150 : 110;review.push([Math.round(GAME_TIME-G.timeLeft),EVENT_DEFS[ev.kind].name,'超时',ev.age.toFixed(1),-loss]);
     G.fans -= loss;
     if (G.fans < 0) G.fans = 0;
     AK.fail();
@@ -1680,7 +1684,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
       if (ev.station === 'light') setLightOver(false);
     });
     G.events = [];
-    G.timeLeft = GAME_TIME;
+    G.timeLeft = GAME_TIME;review=[];
     G.score = 0; G.combo = 0; G.maxCombo = 0;
     G.fans = 1000; G.fixed = 0;
     G.nextSpawn = 2.6;
@@ -1745,6 +1749,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     G.mode = 'over';
     // 清掉所有事件状态
     G.events.forEach(function (ev) {
+      review.push([Math.round(GAME_TIME-G.timeLeft),EVENT_DEFS[ev.kind].name,'结束时未完成',ev.age.toFixed(1),0]);
       if (ev.station === 'router') setOffline(false);
       if (ev.station === 'computer') setSpam(false);
       if (ev.station === 'shelf') setStock(false);
@@ -1774,6 +1779,8 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     else if (G.fans < 400) comment = '<b>粉丝掉了 ' + (1000 - G.fans) + '。</b>处理得慢，观众先走了。';
     else comment = '<b>处理了 ' + G.fixed + ' 件。</b>再练一下路线，从电脑到货架那段能省两秒。';
     el.overComment.innerHTML = comment;
+    let pane=document.getElementById('incidentReview');if(!pane){pane=document.createElement('div');pane.id='incidentReview';pane.style.cssText='margin:12px 0;font-size:13px;color:#e0d6c6;text-align:left';el.overComment.after(pane)}
+    const missed=review.filter(r=>r[2]==='超时');pane.replaceChildren();const p=document.createElement('p');p.textContent=`事件复盘：处理 ${G.fixed} 次，超时 ${missed.length} 次，未完成 ${review.filter(r=>r[2]==='结束时未完成').length} 次。${missed.length?'最早超时：'+missed[0][1]+'。':''}`;pane.append(p);const b=document.createElement('button');b.className='btn ghost';b.textContent='导出故障处理记录';b.onclick=()=>window.exportGameReport('直播间救火-模拟记录.csv',[['开播后（s）','故障','结果','处理用时（s）','规则粉丝变动'],...review]);pane.append(b);
     el.ratingLetter.textContent = rating;
     el.ratingText.textContent = ratingText;
     el.overScore.textContent = G.score;
@@ -1815,7 +1822,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   function resize() {
     var w = stage.clientWidth, h = stage.clientHeight;
     if (w < 4 || h < 4) return;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w,h,false);
     camera.aspect = w / h;
     G.baseFov = camera.aspect < 0.8 ? 84 : 70;
     camera.fov = G.baseFov + (G.lightOver ? 4 : 0);
@@ -1830,13 +1837,15 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     var dt = (now - last) / 1000;
     last = now;
     if (!(dt > 0)) dt = 0;
+    if(dt>0&&dt<1.4){frameAvg=.89*frameAvg+.11*dt;if(!lightMode&&now>lastTune+1500&&frameAvg>.070){lastTune=now;lightMode=true;renderer.shadowMap.enabled=false;renderer.setPixelRatio(.56);resize();}}
+    var clockDt=Math.min(dt,.65);
     dt = Math.min(dt, 0.06);
     G.t += dt;
 
     if (G.mode === 'playing' && !G.shotFrozen) {
       G.shotFrozen = false;
       updatePlayer(dt);
-      updateEvents(dt);
+      updateEvents(clockDt);
       updateInteract(dt);
       renderHud();
     } else if (G.mode === 'start') {

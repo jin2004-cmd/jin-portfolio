@@ -239,7 +239,7 @@ const ICON={
 function render(){
   const app=$('#app')||(()=>{const d=h('div',{id:'app'});document.body.appendChild(d);return d})();
   app.innerHTML='';
-  const bar=h('div',{class:'topbar'},h('div',{class:'logo'},'O'),h('h1',null,'OfferAgent'),h('div',{class:'tagline'},'秋招求职引擎'));
+  const bar=h('div',{class:'topbar'},h('div',{class:'logo'},'O'),h('h1',null,'OfferAgent'),h('div',{class:'tagline'},'秋招求职引擎'),h('a',{href:'lab/offer.html',style:'margin-left:auto;font-size:12px'},'试用新版 · 证据面试台 ↗'));
   const page=h('div',{class:'page',id:'page'});
   const nav=h('div',{class:'nav'});
   [['file','档案'],['resume','简历'],['interview','面试'],['dir2','方向'],['settings','设置']].forEach(([id,label])=>{
@@ -445,7 +445,7 @@ function startMock(){document.getElementById('chat-in').value='开始吧，请�
 function rDir(){
   const p=$('#page');
   p.append(h('div',{class:'h-section'},'方向匹配：用你档案里的真牌排序'),
-    h('div',{class:'lead',style:'margin-bottom:12px'},'不是算命，是关键词命中。分高=现在就能投；分低但想去=先补课做作品，再写简历。'));
+    h('div',{class:'lead',style:'margin-bottom:12px'},'旧版只展示关键词命中，不能判断岗位匹配或录取概率。新版证据面试台可核对贡献、出处与岗位权重。'));
   const ds=dirScores(),max=Math.max(1,...ds.map(d=>d.score),1);
   ds.forEach(d=>{
     const pct=Math.round(d.score/max*100);

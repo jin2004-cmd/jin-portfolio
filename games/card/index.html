@@ -340,6 +340,8 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   .float-score.show{animation-duration:.5s}
   .card{transition:none}
 }
+
+#recap{margin-top:13px;font-size:12px;color:#cbc6b9}.ov-card:has(#recap){max-height:89dvh;overflow:auto}#recap details{border-top:1px solid #71654d;padding:10px 0}#recap summary{cursor:pointer;color:#f9d696;font-weight:bold}#recap p{margin:9px 0}#recap .analysis{overflow-x:auto}#recap table{border-collapse:collapse;text-align:left;width:100%;min-width:370px}#recap th,#recap td{border-bottom:1px solid #5d51444f;padding:6px}.match-opts{display:flex;gap:7px;justify-content:center;margin:0 0 13px;flex-wrap:wrap}.match-opts .chip-btn[aria-pressed=true]{background:#e8b25c;color:#241918}#pickExplain{color:#d5c7a8;font:12px/1.6 sans-serif;text-align:center;margin:6px 0 7px}#matchLabel{font-size:11px;color:#d1c299}#ovOver.on{align-items:center;padding:14px}
 </style>
 </head>
 <body>
@@ -359,7 +361,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   <div class="hud">
     <div class="hud-turn"><span class="k">TURN</span><b id="turnNum">1</b><em>/ 8</em></div>
     <div class="hud-goal">
-      <div class="goal-row"><span class="k">播放总量</span><b id="totalNum">0</b><em id="targetTxt">/ 目标 140 万</em></div>
+      <div id="matchLabel"></div><div class="goal-row"><span class="k">播放总量</span><b id="totalNum">0</b><em id="targetTxt">/ 目标 140 万</em></div>
       <div class="goal-bar"><i id="goalFill"></i><u id="goalMark"></u></div>
     </div>
     <div class="hud-chips">
@@ -412,7 +414,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
 <div class="ov on" id="ovStart">
   <div class="ov-card">
     <p class="ov-kicker">GAMES-03 · 卡牌对局 · 8 回合</p>
-    <h1 class="ov-title">选题博弈</h1>
+    <h1 class="ov-title">选题博弈</h1><div class="match-opts"><button class="chip-btn" type="button" id="fixedMatch" aria-pressed="true">同局挑战</button><button class="chip-btn" type="button" id="randomMatch" aria-pressed="false">随机练习</button></div><p id="modeText" class="ov-foot">固定起手与随机序列，重开后比较不同打法。输出为模拟播放。</p>
     <p class="ov-sub">给你八回合、一副牌、六点预算。你要在对手的干扰里拼出一条能跑的爆款。每一回合出 1–2 张牌，凑成一条内容发布，播放量累计到 140 万就算赢。</p>
     <ul class="ov-rules">
       <li><i>1</i><span><b>选题 / 素材 / 渠道 / 预算</b>四类牌，牌面数字就是基础热度，两张不同类型的牌会组出更高倍率。</span></li>
@@ -445,7 +447,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
       <div class="stat"><span>最高势</span><b id="overStreak">×1.0</b></div>
     </div>
     <div class="history" id="overHistory" aria-hidden="true"></div>
-    <div class="ov-tags" id="overTags"></div>
+    <div class="ov-tags" id="overTags"></div><div id="recap"></div>
     <div class="btn-row">
       <button class="btn" id="btnAgain" type="button">再来一局 <kbd>R</kbd></button>
       <a class="btn ghost" href="../../index.html#games">回作品集</a>
@@ -453,6 +455,7 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   </div>
 </div>
 
+<script src="../../lab/game-report.js"></script>
 <script>
 (function () {
   'use strict';
@@ -493,7 +496,9 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   var SHOT = qs.get('shot') === '1';
 
   // 拍照模式用固定种子，保证同一次截图可复现
-  var seed = SHOT ? 20261122 : (Date.now() % 2147483647);
+  var seed=20261122, mode='fixed', runMode='fixed', serial=0, roundTimer=0, log=[];
+  function setMode(m){mode=m;$('fixedMatch').setAttribute('aria-pressed',m==='fixed');$('randomMatch').setAttribute('aria-pressed',m==='random');$('modeText').textContent=m==='fixed'?'固定起手与随机序列，重开后比较不同打法。输出为模拟播放。':'每次重开将重新洗牌；结算时可以看自己的每回合决策。';}
+  $('fixedMatch').onclick=()=>setMode('fixed');$('randomMatch').onclick=()=>setMode('random');
   function rnd() {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
@@ -840,6 +845,8 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
 
   /* ================= 回合流程 ================= */
   function newGame() {
+    clearTimeout(roundTimer);serial++;log=[];runMode=mode;seed=(SHOT||runMode==='fixed')?20261122:(Date.now()%2147483646)+1;
+    $('matchLabel').textContent='模拟数据 · '+(runMode==='fixed'?'同局挑战':'随机练习');
     G.phase = 'play';
     G.turn = 1;
     G.total = 0; G.best = 0; G.maxStreak = 0;
@@ -927,6 +934,9 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     G.budget -= cost;
     var pv = previewScore();
     var score = pv.score;
+    var option = chooseBest(G.budget+cost);
+    var bestNow = option ? Math.round((effVal(option[0]).eff+(option[1]?effVal(option[1]).eff:0))*POINT*pairInfo(option[0],option[1]).m*pv.streakM*pv.polishM*pv.cut) : score;
+    log.push({turn:G.turn,names:G.selected.map(c=>c.name).join(' + '),cost,score,pair:pv.pair.m,streak:pv.streakM,polish:pv.polishM,cut:pv.cut,bestNow:Math.max(bestNow,score),ai:G.ai.label||'未干扰'});
     // 结算
     G.total += score;
     G.best = Math.max(G.best, score);
@@ -961,7 +971,8 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     renderSlots(false);
     el.btnPublish.disabled = true;
     var won = G.total >= TARGET;
-    setTimeout(function () {
+    var validSerial=serial;roundTimer=setTimeout(function () {
+      if(validSerial!==serial || G.phase!=='resolving')return;
       if (G.turn >= TOTAL_TURNS) finish();
       else startTurn();
     }, 1250);
@@ -1002,6 +1013,11 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
     if (G.polish >= 2) tags.push('慢工出细活');
     if (!tags.length) tags.push('再跑一局');
     el.overTags.innerHTML = tags.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+    var maxTurn = log.reduce((a,b)=>!a||b.score>a.score?b:a,null);
+    var savings=log.filter(x=>x.cost===0).length;
+    var esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    $('recap').innerHTML=`<p><b>${runMode==='fixed'?'同局挑战':'随机练习'}</b> · 共花 ${log.reduce((s,d)=>s+d.cost,0)} 点预算，保留预算 ${savings} 回合。${maxTurn?`最高第 ${maxTurn.turn} 回合：${fmt(maxTurn.score)}。`:''}</p><details open><summary>查看 ${log.length} 回合的决策明细</summary><div class="analysis"><table><thead><tr><th>回合 / 对手</th><th>使用牌</th><th>花费</th><th>得分</th><th>即时最优</th></tr></thead><tbody>${log.map(d=>`<tr><td>${d.turn} · ${esc(d.ai)}</td><td>${esc(d.names)}</td><td>${d.cost}</td><td>${fmt(d.score)}</td><td>${fmt(d.bestNow)}</td></tr>`).join('')}</tbody></table></div><p>即时最优只在该回合、当前手牌及预算内比较，不考虑为后续回合保存预算；不是唯一正确打法。</p><button type="button" class="chip-btn" id="report">下载复盘 CSV</button></details>`;
+    $('report').onclick=()=>window.exportGameReport('选题博弈-模拟复盘.csv',[['回合','对手','牌','花费','得分','即时最优','组合倍率','连势','打磨','干扰'],...log.map(x=>[x.turn,x.ai,x.names,x.cost,x.score,x.bestNow,x.pair,x.streak,x.polish,x.cut])]);
     el.ovOver.classList.add('on');
     if (win) AK.win(); else AK.lose();
     saveDebug();
@@ -1018,15 +1034,15 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   }
 
   /* ================= 键盘与按钮 ================= */
-  function chooseBest() {
+  function chooseBest(budget = G.budget) {
     // 给截图模式的自动出牌：挑组合预估最高的一对
     var best = null, bestScore = -1;
     var h = G.hand;
     for (var i = 0; i < h.length; i++) {
       for (var j = i; j < h.length; j++) {
         var a = h[i], b = (i === j) ? null : h[j];
-        if (a.cost && a.cost > G.budget) continue;
-        if (b && b.cost && a.cost + b.cost > G.budget) continue;
+        if (a.cost > budget) continue;
+        if (b && a.cost + b.cost > budget) continue;
         var base = effVal(a).eff + (b ? effVal(b).eff : 0);
         var pair = pairInfo(a, b);
         var score = base * pair.m;
@@ -1088,11 +1104,12 @@ kbd{font-family:var(--mono);font-size:.78em;padding:1px 5px;border-radius:4px;bo
   });
   document.getElementById('btnPublish').addEventListener('click', publish);
   el.ovStart.addEventListener('click', function (e) {
-    if (e.target === el.ovStart) el.ovStart.classList.remove('on');
+    if (e.target === el.ovStart && G.phase !== 'start') el.ovStart.classList.remove('on');
   });
 
   window.addEventListener('keydown', function (e) {
     var k = e.code;
+    if(e.target instanceof HTMLButtonElement && /^(Enter|Space)$/.test(k) && (el.ovStart.classList.contains('on')||G.phase==='over')) return;
     if (G.phase === 'over') {
       if (k === 'KeyR' || k === 'Enter' || k === 'Space') {
         e.preventDefault();

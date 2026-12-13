@@ -1,0 +1,9 @@
+'use strict';
+const {$,esc,table,exportText,csv}=Lab,form=$('brief');let result,dirty=false;
+const labels=['时间','段落','口播提示','画面 / 核对项'];const rows=()=>result.scene.map(([a,b,t,l,s])=>[`${a}–${b}s`,t,l,s]);
+function run(){const data=Object.fromEntries(new FormData(form));data.length=+data.length;result=ScriptBench.create(data);dirty=false;$('stale').hidden=true;$('ratio').textContent=result.ratio;$('msg').textContent='';
+ $('output').innerHTML=table(labels,rows()).replace('<table>','<table class="storyboard">');$('rules').innerHTML=`<div role="status" class="status ${result.v?'alert':''}">${result.v?'未通过 · 禁止导出':'可交给人工复核'}</div><ul class="list">${result.flags.map(([n,p])=>`<li><b>${n}：</b>${esc(p)}</li>`).join('')}</ul><label class="switch v2"><input id="checked" type="checkbox" ${result.v?'disabled':''}>我已复核卖点依据、素材来源和发布要求。</label><details><summary>查看流程日志</summary>${table(['步骤','处理结果','状态'],result.log.map(([n,d,p])=>[n,d,p?'完成':'待补']))}</details>`;$('checked').onchange=lock;lock();}
+function lock(){const off=dirty||!result||result.v||!$('checked')?.checked;$('download').disabled=$('copy').disabled=!!off;}
+function sample(k){for(const [n,v] of Object.entries(ScriptBench.samples[k]))form.elements.namedItem(n).value=v;document.querySelectorAll('[data-sample]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sample===k));run()}
+form.oninput=()=>{dirty=true;$('stale').hidden=false;lock()};form.onsubmit=e=>{e.preventDefault();run()};document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>sample(b.dataset.sample));
+$('download').onclick=()=>{if(!$('download').disabled)exportText('脚本分镜-已人工复核.csv',csv([labels,...rows()]))};$('copy').onclick=async()=>{if($('copy').disabled)return;const t=rows().map(a=>a.join(' · ')).join('\n');try{await navigator.clipboard.writeText(t);$('msg').textContent='已复制'}catch{exportText('脚本分镜.txt',t,'text/plain;charset=utf-8');$('msg').textContent='已保存文本'}};sample('game');
